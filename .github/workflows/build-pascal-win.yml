@@ -10,10 +10,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup CUDA 12.6
+      - name: Setup CUDA 12.4
         uses: Jimver/cuda-toolkit@v0.2.16
         with:
-          cuda: '12.6.3'
+          cuda: '12.4.1'
+          sub-packages: '["nvcc", "cublas", "cublas_dev", "cudart"]'
 
       - name: Configure CMake
         run: |
