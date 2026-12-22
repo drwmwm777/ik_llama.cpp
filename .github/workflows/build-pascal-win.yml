@@ -14,11 +14,12 @@ jobs:
         uses: Jimver/cuda-toolkit@v0.2.16
         with:
           cuda: '12.4.1'
-          sub-packages: '["nvcc", "cublas", "cublas_dev", "cudart"]'
+          sub-packages: '["nvcc", "cublas", "cublas_dev", "cudart", "curand_dev", "visual_studio_integration"]'
 
       - name: Configure CMake
         run: |
           cmake -B build -G "Visual Studio 17 2022" -A x64 `
+            -T cuda="$env:CUDA_PATH" `
             -DCMAKE_CUDA_ARCHITECTURES="61" `
             -DGGML_CUDA=ON `
             -DGGML_CUDA_FORCE_MMQ=ON `
