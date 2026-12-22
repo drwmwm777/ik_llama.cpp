@@ -1,0 +1,42 @@
+name: Build ik_llama.cpp Windows Pascal (sm_61)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup CUDA 12.6
+        uses: Jimver/cuda-toolkit@v0.2.16
+        with:
+          cuda: '12.6.3'
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_CUDA_ARCHITECTURES="61" `
+            -DGGML_CUDA=ON `
+            -DGGML_CUDA_FORCE_MMQ=ON `
+            -DGGML_AVX2=ON `
+            -DGGML_FMA=ON `
+            -DGGML_F16C=ON `
+            -DLLAMA_CURL=OFF
+
+      - name: Build Release
+        run: cmake --build build --config Release -j 4
+
+      - name: Copy CUDA DLLs
+        run: |
+          copy "$env:CUDA_PATH\bin\cublas64_12.dll" build\bin\Release\
+          copy "$env:CUDA_PATH\bin\cublasLt64_12.dll" build\bin\Release\
+          copy "$env:CUDA_PATH\bin\cudart64_12.dll" build\bin\Release\
+
+      - name: Upload Windows Pascal Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: ik_llama-win-pascal-sm61
+          path: build\bin\Release\*
