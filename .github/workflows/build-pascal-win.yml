@@ -1,4 +1,4 @@
-name: Build ik_llama.cpp Windows Pascal (sm_61)
+name: Build ik_llama.cpp Server Only (Pascal sm_61)
 
 on:
   workflow_dispatch:
@@ -26,10 +26,17 @@ jobs:
             -DGGML_AVX2=ON `
             -DGGML_FMA=ON `
             -DGGML_F16C=ON `
+            -DGGML_AVX512=OFF `
+            -DGGML_AVX512_VBMI=OFF `
+            -DGGML_AVX512_VNNI=OFF `
+            -DGGML_AVX512_BF16=OFF `
+            -DLLAMA_BUILD_TESTS=OFF `
+            -DLLAMA_BUILD_EXAMPLES=OFF `
+            -DLLAMA_BUILD_SERVER=ON `
             -DLLAMA_CURL=OFF
 
-      - name: Build Release
-        run: cmake --build build --config Release -j 4
+      - name: Build Server Only
+        run: cmake --build build --config Release --target llama-server -j 4
 
       - name: Copy CUDA DLLs
         run: |
@@ -37,8 +44,8 @@ jobs:
           copy "$env:CUDA_PATH\bin\cublasLt64_12.dll" build\bin\Release\
           copy "$env:CUDA_PATH\bin\cudart64_12.dll" build\bin\Release\
 
-      - name: Upload Windows Pascal Binaries
+      - name: Upload Server Binary
         uses: actions/upload-artifact@v4
         with:
-          name: ik_llama-win-pascal-sm61
+          name: ik_llama-server-pascal-sm61
           path: build\bin\Release\*
