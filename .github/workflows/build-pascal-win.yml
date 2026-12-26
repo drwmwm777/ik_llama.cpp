@@ -31,12 +31,12 @@ jobs:
             -DGGML_AVX512_VNNI=OFF `
             -DGGML_AVX512_BF16=OFF `
             -DLLAMA_BUILD_TESTS=OFF `
-            -DLLAMA_BUILD_EXAMPLES=OFF `
             -DLLAMA_BUILD_SERVER=ON `
             -DLLAMA_CURL=OFF
 
       - name: Build Server Only
         run: cmake --build build --config Release --target llama-server -j 4
+
 
       - name: Copy CUDA DLLs
         run: |
